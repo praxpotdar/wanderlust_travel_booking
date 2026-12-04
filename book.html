@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Book Your Trip | Wanderlust Travels{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Complete Your Trip Reservation</h2>
+            <p>Select your package, travel date, and number of travelers for instant confirmation.</p>
+        </div>
+
+        <div class="booking-layout">
+            <div class="form-card" style="max-width: 100%; margin: 0;">
+                <form method="POST" action="{{ url_for('book') }}">
+                    <div class="form-group">
+                        <label>Select Tour Package</label>
+                        <select name="package_id" id="packageSelect" class="form-control" required>
+                            {% for pkg in packages %}
+                                <option value="{{ pkg['id'] }}" data-price="{{ pkg['price'] }}"
+                                    {% if selected_package and selected_package['id'] == pkg['id'] %}selected{% endif %}>
+                                    {{ pkg['title'] }} — {{ pkg['destination_name'] }} (${{ "%.0f"|format(pkg['price']) }}/person)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Departure Date</label>
+                        <input type="date" name="travel_date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Guests</label>
+                        <input type="number" name="guests" id="guestsInput" class="form-control" value="2" min="1" max="15" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Special Requests (Dietary, Airport Pickup, Room Type)</label>
+                        <textarea name="special_requests" rows="3" class="form-control" placeholder="Optional notes for our travel concierge..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1rem;">Confirm & Book Now</button>
+                </form>
+            </div>
+
+            <div class="summary-box">
+                <h3 style="color: var(--primary); margin-bottom: 1rem;">Live Fare Summary</h3>
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.75rem; color: var(--text-muted);">
+                    <span>Price per Traveler:</span>
+                    <strong id="unitPriceDisplay">$0.00</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.75rem; color: var(--text-muted);">
+                    <span>Taxes & Service Fee:</span>
+                    <strong style="color: var(--success);">Included</strong>
+                </div>
+                <hr style="border:0; border-top:1px solid var(--border-color); margin: 1rem 0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size: 1.25rem;">
+                    <strong>Total Payable:</strong>
+                    <span id="totalPriceDisplay" style="font-weight:800; color: var(--secondary); font-size: 1.6rem;">$0.00</span>
+                </div>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 1.2rem;">
+                    ✓ Free cancellation up to 7 days before departure.<br>
+                    ✓ Instant digital voucher generated in <strong>My Bookings</strong>.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

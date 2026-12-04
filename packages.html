@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Tour Packages | Wanderlust Travels{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Curated Tour Packages</h2>
+            <p>Handcrafted itineraries with transparent per-person pricing and zero hidden fees.</p>
+        </div>
+
+        <div class="filter-bar">
+            {% for cat in ['All', 'Luxury', 'Adventure', 'Cultural', 'Relaxation'] %}
+                <a href="{{ url_for('packages', category=cat) }}" class="filter-pill {% if current_category == cat %}active{% endif %}">{{ cat }}</a>
+            {% endfor %}
+            <input type="text" id="liveSearchInput" placeholder="🔍 Filter packages..." class="form-control" style="max-width: 250px; border-radius: 50px;">
+        </div>
+
+        <div class="grid-3">
+            {% for pkg in packages %}
+            <div class="travel-card">
+                <div class="card-img-wrap">
+                    <img src="{{ pkg['image_url'] }}" alt="{{ pkg['title'] }}">
+                    <span class="card-badge">{{ pkg['category'] }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-meta">{{ pkg['destination_name'] }}, {{ pkg['country'] }} • {{ pkg['duration'] }}</div>
+                    <h3 class="card-title">{{ pkg['title'] }}</h3>
+                    <p class="card-desc"><strong>Includes:</strong> {{ pkg['highlights'] }}</p>
+                    <div class="card-footer">
+                        <div class="price-tag">${{ "%.0f"|format(pkg['price']) }} <small>/ person</small></div>
+                        <a href="{{ url_for('book', package_id=pkg['id']) }}" class="btn btn-primary">Book Package</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p style="text-align:center; grid-column: 1/-1;">No packages found for this filter. <a href="{{ url_for('packages') }}" style="color:var(--secondary);font-weight:bold;">Reset Filters</a></p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

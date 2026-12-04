@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Destinations | Wanderlust Travels{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Explore Global Destinations</h2>
+            <p>Filter by region or search live to find your dream vacation spot.</p>
+        </div>
+
+        <div class="filter-bar">
+            {% for reg in ['All', 'Europe', 'Asia'] %}
+                <a href="{{ url_for('destinations', region=reg) }}" class="filter-pill {% if current_region == reg %}active{% endif %}">{{ reg }}</a>
+            {% endfor %}
+            <input type="text" id="liveSearchInput" placeholder="🔍 Search city or country..." class="form-control" style="max-width: 260px; border-radius: 50px;">
+        </div>
+
+        <div class="grid-3">
+            {% for dest in destinations %}
+            <div class="travel-card">
+                <div class="card-img-wrap">
+                    <img src="{{ dest['image_url'] }}" alt="{{ dest['name'] }}">
+                    <span class="card-badge">{{ dest['region'] }}</span>
+                    <span class="card-rating">⭐ {{ dest['rating'] }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-meta">{{ dest['country'] }} • Best: {{ dest['best_season'] }}</div>
+                    <h3 class="card-title">{{ dest['name'] }}</h3>
+                    <p class="card-desc">{{ dest['description'] }}</p>
+                    <div class="card-footer">
+                        <a href="{{ url_for('packages', destination_id=dest['id']) }}" class="btn btn-dark" style="width:100%;">Explore Tour Packages</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

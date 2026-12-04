@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <span class="hero-badge">🌍 Explore Over 50+ Handpicked Destinations</span>
+        <h1>Discover Your Next Extraordinary Adventure</h1>
+        <p>From sun-drenched Mediterranean coastlines to snow-crowned Himalayan peaks—book curated travel packages with instant confirmation.</p>
+        
+        <form action="{{ url_for('packages') }}" method="GET" class="hero-search">
+            <select name="category">
+                <option value="All">All Travel Styles (Luxury, Adventure...)</option>
+                <option value="Luxury">Luxury Escapes</option>
+                <option value="Adventure">Adventure & Trekking</option>
+                <option value="Cultural">Cultural & Heritage</option>
+                <option value="Relaxation">Wellness & Relaxation</option>
+            </select>
+            <input type="date" name="preferred_date" aria-label="Preferred Date">
+            <button type="submit" class="btn btn-primary">Explore Packages</button>
+        </form>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Trending Destinations</h2>
+            <p>Iconic places loved by our global community of travelers this season.</p>
+        </div>
+        <div class="grid-3">
+            {% for dest in destinations %}
+            <div class="travel-card">
+                <div class="card-img-wrap">
+                    <img src="{{ dest['image_url'] }}" alt="{{ dest['name'] }}">
+                    <span class="card-badge">{{ dest['region'] }}</span>
+                    <span class="card-rating">⭐ {{ dest['rating'] }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-meta">{{ dest['country'] }} • Best: {{ dest['best_season'] }}</div>
+                    <h3 class="card-title">{{ dest['name'] }}</h3>
+                    <p class="card-desc">{{ dest['description'] }}</p>
+                    <div class="card-footer">
+                        <a href="{{ url_for('packages', destination_id=dest['id']) }}" class="btn btn-outline" style="width:100%;">View Packages</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section" style="background: #eef2f6;">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured Tour Packages</h2>
+            <p>All-inclusive itineraries designed for comfort, excitement, and seamless travel.</p>
+        </div>
+        <div class="grid-3">
+            {% for pkg in packages %}
+            <div class="travel-card">
+                <div class="card-img-wrap">
+                    <img src="{{ pkg['image_url'] }}" alt="{{ pkg['title'] }}">
+                    <span class="card-badge">{{ pkg['category'] }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-meta">{{ pkg['destination_name'] }}, {{ pkg['country'] }} • {{ pkg['duration'] }}</div>
+                    <h3 class="card-title">{{ pkg['title'] }}</h3>
+                    <p class="card-desc">{{ pkg['highlights'] }}</p>
+                    <div class="card-footer">
+                        <div class="price-tag">${{ "%.0f"|format(pkg['price']) }} <small>/ person</small></div>
+                        <a href="{{ url_for('book', package_id=pkg['id']) }}" class="btn btn-primary">Book Now</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="text-align: center; margin-top: 2.5rem;">
+            <a href="{{ url_for('packages') }}" class="btn btn-dark">Browse All Packages →</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

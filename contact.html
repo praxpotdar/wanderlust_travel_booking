@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Contact Admin | Wanderlust Travels{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="form-card" style="max-width: 600px;">
+        <h2 style="color: var(--primary); margin-bottom: 0.4rem;">Contact Travel Admin</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Have questions about custom group tours, visas, or existing bookings? Message our admin team directly.</p>
+        <form method="POST" action="{{ url_for('contact') }}">
+            <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" name="name" class="form-control" value="{{ session.get('user_name', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" class="form-control" value="{{ session.get('user_email', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" name="subject" class="form-control" placeholder="e.g., Custom Honeymoon Package Inquiry" required>
+            </div>
+            <div class="form-group">
+                <label>Message</label>
+                <textarea name="message" rows="4" class="form-control" placeholder="Write your message for the administrator..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message to Admin</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

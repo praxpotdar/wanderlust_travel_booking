@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Register | Wanderlust Travels{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="form-card">
+        <h2 style="color: var(--primary); margin-bottom: 0.4rem;">Create Traveler Account</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Join Wanderlust to book packages and manage your itineraries.</p>
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="full_name" class="form-control" placeholder="e.g., Pratiksha Potdar" required>
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" name="phone" class="form-control" placeholder="+91 98765 43210" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Create a strong password" required>
+            </div>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Create Account</button>
+        </form>
+        <p style="text-align: center; margin-top: 1.2rem; font-size: 0.9rem;">
+            Already have an account? <a href="{{ url_for('login') }}" style="color: var(--secondary); font-weight: 700;">Log In</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

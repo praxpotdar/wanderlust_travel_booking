@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard & Database | Wanderlust Travels{% endblock %}
+{% block content %}
+<section class="section" style="padding-top: 2.5rem;">
+    <div class="container">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:2rem;">
+            <div>
+                <h1 style="color: var(--primary); font-size: 1.9rem;">⚡ Admin Control & SQLite Database Viewer</h1>
+                <p style="color: var(--text-muted);">Live inspection of all database tables: Users, Bookings, Packages, Destinations & Messages.</p>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Confirmed Revenue</h4>
+                <div class="num" style="color: var(--success);">${{ "%.2f"|format(stats['revenue']) }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Total Bookings</h4>
+                <div class="num">{{ stats['bookings_count'] }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Registered Users</h4>
+                <div class="num">{{ stats['users_count'] }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Active Packages</h4>
+                <div class="num">{{ stats['packages_count'] }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Admin Messages</h4>
+                <div class="num" style="color: var(--secondary);">{{ stats['messages_count'] }}</div>
+            </div>
+        </div>
+
+        <!-- Database Table Tabs -->
+        <div class="db-tabs">
+            <button class="db-tab-btn active" data-target="tab-bookings">Bookings Table ({{ bookings|length }})</button>
+            <button class="db-tab-btn" data-target="tab-users">Users Table ({{ users|length }})</button>
+            <button class="db-tab-btn" data-target="tab-packages">Packages Table ({{ packages|length }})</button>
+            <button class="db-tab-btn" data-target="tab-destinations">Destinations Table ({{ destinations|length }})</button>
+            <button class="db-tab-btn" data-target="tab-messages">Messages Table ({{ messages|length }})</button>
+            <button class="db-tab-btn" data-target="tab-add-pkg">+ Add New Package</button>
+        </div>
+
+        <!-- 1. Bookings Table -->
+        <div id="tab-bookings" class="db-panel active">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Package</th>
+                            <th>Travel Date</th>
+                            <th>Guests</th>
+                            <th>Total</th>
+                            <th>Requests</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td>#{{ b['id'] }}</td>
+                            <td><strong>{{ b['user_name'] }}</strong><br><small>{{ b['user_email'] }}</small></td>
+                            <td>{{ b['package_title'] }}</td>
+                            <td>{{ b['travel_date'] }}</td>
+                            <td>{{ b['guests'] }}</td>
+                            <td><strong>${{ "%.2f"|format(b['total_price']) }}</strong></td>
+                            <td>{{ b['special_requests'] or 'None' }}</td>
+                            <td><span class="status-pill status-{{ b['status'] }}">{{ b['status'] }}</span></td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin_update_booking', booking_id=b['id']) }}" style="display:flex; gap:0.4rem;">
+                                    <select name="status" class="form-control" style="padding:0.3rem; font-size:0.82rem;">
+                                        <option value="Confirmed" {% if b['status']=='Confirmed' %}selected{% endif %}>Confirmed</option>
+                                        <option value="Pending" {% if b['status']=='Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="Cancelled" {% if b['status']=='Cancelled' %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-dark" style="padding:0.3rem 0.7rem; font-size:0.8rem;">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="9" style="text-align:center;">No bookings in database yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. Users Table -->
+        <div id="tab-users" class="db-panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Joined At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u['id'] }}</td>
+                            <td><strong>{{ u['full_name'] }}</strong></td>
+                            <td>{{ u['email'] }}</td>
+                            <td>{{ u['phone'] }}</td>
+                            <td>{% if u['is_admin'] %}<span class="status-pill status-Pending">Admin</span>{% else %}<span class="status-pill status-Confirmed">Traveler</span>{% endif %}</td>
+                            <td>{{ u['created_at'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Packages Table -->
+        <div id="tab-packages" class="db-panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Destination</th>
+                            <th>Category</th>
+                            <th>Duration</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in packages %}
+                        <tr>
+                            <td>{{ p['id'] }}</td>
+                            <td><strong>{{ p['title'] }}</strong></td>
+                            <td>{{ p['destination_name'] }}</td>
+                            <td>{{ p['category'] }}</td>
+                            <td>{{ p['duration'] }}</td>
+                            <td><strong>${{ "%.2f"|format(p['price']) }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. Destinations Table -->
+        <div id="tab-destinations" class="db-panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Destination</th>
+                            <th>Country</th>
+                            <th>Region</th>
+                            <th>Best Season</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in destinations %}
+                        <tr>
+                            <td>{{ d['id'] }}</td>
+                            <td><strong>{{ d['name'] }}</strong></td>
+                            <td>{{ d['country'] }}</td>
+                            <td>{{ d['region'] }}</td>
+                            <td>{{ d['best_season'] }}</td>
+                            <td>⭐ {{ d['rating'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5. Contact Messages Table -->
+        <div id="tab-messages" class="db-panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Sender</th>
+                            <th>Email</th>
+                            <th>Subject</th>
+                            <th>Message</th>
+                            <th>Received At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in messages %}
+                        <tr>
+                            <td>{{ m['id'] }}</td>
+                            <td><strong>{{ m['name'] }}</strong></td>
+                            <td>{{ m['email'] }}</td>
+                            <td>{{ m['subject'] }}</td>
+                            <td>{{ m['message'] }}</td>
+                            <td>{{ m['submitted_at'] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" style="text-align:center;">No customer inquiries yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 6. Add New Package Form -->
+        <div id="tab-add-pkg" class="db-panel">
+            <div class="form-card" style="margin: 0; max-width: 650px;">
+                <h3 style="margin-bottom: 1rem; color: var(--primary);">Insert New Package into SQLite</h3>
+                <form method="POST" action="{{ url_for('admin_add_package') }}">
+                    <div class="form-group">
+                        <label>Destination</label>
+                        <select name="destination_id" class="form-control" required>
+                            {% for d in destinations %}
+                                <option value="{{ d['id'] }}">{{ d['name'] }} ({{ d['country'] }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Package Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g., Northern Lights Glass Igloo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration</label>
+                        <input type="text" name="duration" class="form-control" placeholder="e.g., 5 Days / 4 Nights" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price per Person ($)</label>
+                        <input type="number" step="0.01" name="price" class="form-control" placeholder="1299.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category" class="form-control">
+                            <option value="Luxury">Luxury</option>
+                            <option value="Adventure">Adventure</option>
+                            <option value="Cultural">Cultural</option>
+                            <option value="Relaxation">Relaxation</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Package Highlights</label>
+                        <textarea name="highlights" rows="2" class="form-control" placeholder="Comma-separated inclusions..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Cover Image URL (Optional)</label>
+                        <input type="url" name="image_url" class="form-control" placeholder="https://images.unsplash.com/...">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Package to Database</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

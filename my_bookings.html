@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings | Wanderlust Travels{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>My Travel Bookings</h2>
+            <p>Manage your upcoming itineraries, check booking status, or modify plans.</p>
+        </div>
+
+        {% if bookings %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Package & Destination</th>
+                        <th>Travel Date</th>
+                        <th>Guests</th>
+                        <th>Total Paid</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td><strong>#WL-{{ b['id'] }}</strong></td>
+                        <td>
+                            <strong>{{ b['package_title'] }}</strong><br>
+                            <small style="color:var(--text-muted);">{{ b['destination_name'] }}, {{ b['country'] }} ({{ b['duration'] }})</small>
+                        </td>
+                        <td>{{ b['travel_date'] }}</td>
+                        <td>{{ b['guests'] }} Person(s)</td>
+                        <td><strong>${{ "%.2f"|format(b['total_price']) }}</strong></td>
+                        <td><span class="status-pill status-{{ b['status'] }}">{{ b['status'] }}</span></td>
+                        <td>
+                            {% if b['status'] == 'Confirmed' %}
+                            <form method="POST" action="{{ url_for('cancel_booking', booking_id=b['id']) }}" onsubmit="return confirm('Cancel this trip booking?');">
+                                <button type="submit" class="btn-danger-sm">Cancel Trip</button>
+                            </form>
+                            {% else %}
+                            <span style="color:var(--text-muted); font-size:0.82rem;">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align:center; background:#fff; padding:3rem; border-radius:16px; border:1px solid var(--border-color);">
+            <h3>You haven't booked any trips yet!</h3>
+            <p style="color:var(--text-muted); margin: 0.6rem 0 1.5rem;">Explore our curated global packages and start your next journey.</p>
+            <a href="{{ url_for('packages') }}" class="btn btn-primary">Explore Packages</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
